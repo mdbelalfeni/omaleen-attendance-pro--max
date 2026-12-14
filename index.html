@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#030712">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Omaleen Attendance Pro Enterprise</title>
+
+  <style>
+    :root {
+      --bg-dark: #04070d;
+      --bg-surface: #0b111e;
+      --bg-card: #111a2d;
+      --border-line: #1c2a44;
+      --teal: #00cad6;
+      --teal-dark: #008891;
+      --slate-logo: #738a9c;
+      --emerald: #10b981;
+      --rose: #ef4444;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --text-muted: #8c9fb5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 70px;
+    }
+
+    /* Native App Top Bar */
+    .app-bar {
+      background: #000000;
+      border-bottom: 1px solid var(--border-line);
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .om-logo {
+      width: 140px;
+      height: 36px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Admin Profile Avatar in Header */
+    .admin-avatar-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      overflow: hidden;
+      cursor: pointer;
+      background: #111a2d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .admin-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Live Digital Clock Widget */
+    .clock-badge {
+      background: #090e18;
+      border: 1px solid var(--border-line);
+      padding: 3px 8px;
+      border-radius: 8px;
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--teal);
+      font-family: monospace;
+      letter-spacing: 0.5px;
+    }
+
+    .clock-date {
+      font-size: 8px;
+      color: var(--text-muted);
+    }
+
+    /* Viewport & Container */
+    .viewport {
+      max-width: 950px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+    }
+
+    .screen {
+      display: none;
+      animation: tabAnim 0.16s ease-in-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes tabAnim {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modern Native Card */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Touch Form Elements */
+    label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      background: #060a12;
+      border: 1px solid var(--border-line);
+      color: #fff;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+      user-select: text;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--teal);
+    }
+
+    /* Mobile Touch Buttons */
+    .touch-btn {
+      background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+      border: none;
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.1s transform, 0.1s filter;
+    }
+
+    .touch-btn:active {
+      transform: scale(0.95);
+      filter: brightness(1.2);
+    }
+
+    .touch-btn.excel {
+      background: linear-gradient(135deg, #10b981, #047857);
+    }
+
+    .touch-btn.danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+
+    .touch-btn.secondary {
+      background: #141f33;
+      border: 1px solid var(--border-line);
+      color: #cbd5e1;
+    }
+
+    /* Employee Card Roster */
+    .roster-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .roster-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .duty-badge {
+      font-size: 9px;
+      background: rgba(0, 202, 214, 0.12);
+      color: var(--teal);
+      border: 1px solid var(--teal-dark);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .status-badge.p { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid #10b981; }
+    .status-badge.a { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444; }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .time-grid input {
+      text-align: center;
+      padding: 6px 2px;
+      font-weight: 600;
+    }
+
+    .stat-strip {
+      display: flex;
+      justify-content: space-between;
+      background: #080c14;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    /* Bottom App Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: #000000;
+      border-top: 1px solid var(--border-line);
+      display: flex;
+      z-index: 100;
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-tab svg {
+      width: 18px;
+      height: 18px;
+      margin-bottom: 3px;
+      fill: currentColor;
+    }
+
+    .nav-tab.active {
+      color: var(--teal);
+    }
+
+    /* Printable A4 Paper */
+    .a4-paper {
+      background: #ffffff;
+      color: #000000;
+      padding: 12px;
+      border-radius: 6px;
+    }
+
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .a4-table th, .a4-table td {
+      border: 1px solid #718096;
+      padding: 3.5px 2px;
+      color: #000;
+    }
+
+    .a4-table th {
+      background: #edf2f7;
+      font-weight: 800;
+    }
+
+    .a4-table input {
+      background: transparent;
+      border: none;
+      color: #000;
+      text-align: center;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 0;
+      width: 100%;
+    }
+
+    .blank-slot {
+      height: 16px;
+    }
+
+    /* Login Modal */
+    #authModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.96);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      width: 100%;
+      max-width: 320px;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+
+    /* Print Behavior */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding-bottom: 0 !important;
+      }
+      .app-bar, .bottom-bar, .no-print, .touch-btn, #authModal {
+        display: none !important;
+      }
+      .screen {
+        display: none !important;
+      }
+      .screen.print-area {
+        display: block !important;
+        padding: 0 !important;
+      }
+      .a4-paper {
+        padding: 0 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 5mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTHENTICATION / PIN LOGIN MODAL -->
+  <div id="authModal">
+    <div class="login-dialog">
+      <svg class="om-logo" style="width: 160px; height: 42px; margin-bottom: 14px;" viewBox="0 0 450 120">
+        <defs>
+          <linearGradient id="omTealL" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00cad6" />
+            <stop offset="100%" stop-color="#00909e" />
+          </linearGradient>
+        </defs>
+        <path d="M 50,45 C 30,45 20,60 20,75 C 20,95 40,105 65,105 C 95,105 110,85 100,65 C 95,55 85,55 75,65 C 65,75 55,85 45,80 C 35,75 35,65 45,55 C 55,45 70,35 70,25 C 70,10 50,5 35,15 C 25,23 35,35 45,35 C 50,35 55,40 50,45 Z" fill="url(#omTealL)" />
+        <path d="M 65,15 C 80,15 95,20 105,35 C 115,50 115,70 95,85 C 85,92 75,80 85,70 C 95,60 95,45 85,35 C 75,25 65,25 55,30 C 50,22 55,15 65,15 Z" fill="#738a9c" />
+        <text x="170" y="55" font-family="Arial, sans-serif" font-weight="bold" font-size="52" fill="#738a9c" direction="rtl">أومالين</text>
+        <text x="170" y="105" font-family="Arial, sans-serif" font-weight="900" font-size="44" fill="#738a9c" letter-spacing="3">OMALEEN</text>
+      </svg>
+      <h3 style="font-size: 14px; margin-bottom: 4px;">অ্যাডমিন অথেন্টিকেশন</h3>
+      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 14px;">ডিফল্ট পিন: 1234</p>
+      <input type="password" id="pinCodeInput" placeholder="৪-সংখ্যার পিন" maxlength="4" style="text-align: center; font-size: 18px; letter-spacing: 6px; margin-bottom: 12px;">
+      <button class="touch-btn" style="width: 100%;" onclick="attemptLogin()">লগইন করুন</button>
+    </div>
+  </div>
+
+  <!-- Header with Omaleen Official Logo & Admin Photo -->
+  <header class="app-bar">
+    <div class="brand-section">
+      <svg class="om-logo" viewBox="0 0 450 120">
+        <defs>
+          <linearGradient id="omTealH" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00cad6" />
+            <stop offset="100%" stop-color="#00909e" />
+          </linearGradient>
+        </defs>
+        <path d="M 50,45 C 30,45 20,60 20,75 C 20,95 40,105 65,105 C 95,105 110,85 100,65 C 95,55 85,55 75,65 C 65,75 55,85 45,80 C 35,75 35,65 45,55 C 55,45 70,35 70,25 C 70,10 50,5 35,15 C 25,23 35,35 45,35 C 50,35 55,40 50,45 Z" fill="url(#omTealH)" />
+        <path d="M 65,15 C 80,15 95,20 105,35 C 115,50 115,70 95,85 C 85,92 75,80 85,70 C 95,60 95,45 85,35 C 75,25 65,25 55,30 C 50,22 55,15 65,15 Z" fill="#738a9c" />
+        <text x="170" y="55" font-family="Arial, sans-serif" font-weight="bold" font-size="52" fill="#738a9c" direction="rtl">أومالين</text>
+        <text x="170" y="105" font-family="Arial, sans-serif" font-weight="900" font-size="44" fill="#738a9c" letter-spacing="3">OMALEEN</text>
+      </svg>
+    </div>
+
+    <div class="header-right">
+      <div class="clock-badge">
+        <div class="clock-time" id="topClock">00:00:00</div>
+        <div class="clock-date" id="topDate">PRO SYSTEM</div>
+      </div>
+      <!-- Clickable Admin Photo Avatar -->
+      <div class="admin-avatar-btn" onclick="openAdminSettings()" title="অ্যাডমিন প্রোফাইল">
+        <img id="headerAdminPhoto" src="" alt="Admin" style="display: none;">
+        <svg id="headerAdminPlaceholder" viewBox="0 0 24 24" style="width: 20px; height: 20px; fill: var(--teal);"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="viewport">
+
+    <!-- 1. DAILY LIVE ATTENDANCE SCREEN -->
+    <section id="screen-daily" class="screen active">
+      <div class="card">
+        <div style="display: flex; gap: 8px; align-items: flex-end;">
+          <div style="flex: 1;">
+            <label>তারিখ নির্বাচন করুন:</label>
+            <input type="date" id="dailyDateInput" onchange="haptic(); loadDailyRoster();">
+          </div>
+          <button class="touch-btn" onclick="openStaffModal()">+ নতুন কর্মী</button>
+        </div>
+      </div>
+
+      <!-- Quick Metrics -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;">
+        <div class="card" style="padding: 8px; text-align: center; margin: 0;">
+          <label>উপস্থিত</label>
+          <div id="statPresent" style="font-size: 16px; font-weight: 800; color: var(--emerald);">0</div>
+        </div>
+        <div class="card" style="padding: 8px; text-align: center; margin: 0;">
+          <label>অনুপস্থিত</label>
+          <div id="statAbsent" style="font-size: 16px; font-weight: 800; color: var(--rose);">0</div>
+        </div>
+        <div class="card" style="padding: 8px; text-align: center; margin: 0;">
+          <label>আজকের OT</label>
+          <div id="statOT" style="font-size: 16px; font-weight: 800; color: var(--amber);">0h</div>
+        </div>
+      </div>
+
+      <div id="dailyEmployeeList"></div>
+    </section>
+
+    <!-- 2. MONTHLY COMPUTED A4 REPORT & EXCEL -->
+    <section id="screen-monthly" class="screen">
+      <div class="card no-print">
+        <div class="card-title">১ মাসের ডিজিটাল রিপোর্ট (অটো হিসাব)</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label>কর্মী নির্বাচন:</label>
+            <select id="monthlyStaffSelect" onchange="renderComputedMonthly()"></select>
+          </div>
+          <div>
+            <label>মাস ও বছর:</label>
+            <input type="month" id="monthlyMonthPicker" onchange="renderComputedMonthly()">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+          <button class="touch-btn" onclick="autoFillCurrentMonth()">⚡ অটো ফিল</button>
+          <button class="touch-btn excel" onclick="exportToExcel()">📊 এক্সেল ডাউনলোড</button>
+          <button class="touch-btn secondary" onclick="printScreen('screen-monthly')">🖨️ A4 প্রিন্ট</button>
+        </div>
+      </div>
+
+      <!-- Printable A4 Document Container -->
+      <div class="a4-paper" id="monthlyA4Area">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 6px;">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 900; color: #000; margin: 0;">OMALEEN ATTENDANCE REGISTER</h2>
+            <div style="font-size: 9px; font-weight: bold; color: #444;">মাসিক উপস্থিতি ও ওভারটাইম রেকর্ড শিট</div>
+          </div>
+          <div style="text-align: right;">
+            <div id="computedHeaderMonth" style="font-size: 12px; font-weight: 800; color: #000;">-</div>
+            <span style="font-size: 8px; background: #000; color: #fff; padding: 2px 4px; border-radius: 2px; font-weight: bold;">OFFICIAL REPORT</span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: bold; margin-bottom: 6px;">
+          <div>নাম: <span id="compStaffName" style="font-weight: 900;">-</span></div>
+          <div>পদবী: <span id="compStaffRole">-</span></div>
+          <div>শিফট ডিউটি: <span id="compAssignedDuty" style="color: #0055cc;">8h/দিন</span></div>
+          <div>মোট Overtime (OT): <span id="compSumOT" style="text-decoration: underline;">0h</span></div>
+        </div>
+
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th style="width: 28px;">তারিখ</th>
+              <th style="width: 35px;">বার</th>
+              <th>Time In</th>
+              <th>Time Out</th>
+              <th style="width: 35px;">Rest</th>
+              <th style="width: 50px;">Main Duty</th>
+              <th style="width: 50px;">Total OT</th>
+              <th style="width: 55px;">Total Hours</th>
+            </tr>
+          </thead>
+          <tbody id="computedTableBody"></tbody>
+          <tfoot>
+            <tr style="background: #edf2f7; font-weight: 900;">
+              <td colspan="5" style="text-align: right; padding-right: 6px;">সর্বমোট (Total):</td>
+              <td id="compFootDuty">0h</td>
+              <td id="compFootOT">0h</td>
+              <td id="compFootTotal">0h</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 30px; font-size: 9px; font-weight: bold; text-align: center;">
+          <div style="border-top: 1px solid #444; width: 26%; padding-top: 3px;">কর্মীর স্বাক্ষর</div>
+          <div style="border-top: 1px solid #444; width: 26%; padding-top: 3px;">যাচাইকারী সুপারভাইজার</div>
+          <div style="border-top: 1px solid #444; width: 26%; padding-top: 3px;">ম্যানেজার অনুমোদন</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DEDICATED HANDWRITTEN BLANK SHEET (হাতে লেখার সম্পূর্ণ আলাদা পেজ) -->
+    <section id="screen-blank" class="screen">
+      <div class="card no-print">
+        <div class="card-title">হাতে লেখার জন্য ফাঁকা A4 শিট (Blank Page)</div>
+        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">
+          এই পাতাটি সরাসরি প্রিন্ট করে কর্মীদের দেওয়া যাবে। তারা প্রতিদিন কলম দিয়ে হাতে Time In, Out লিখে জমা দেবে।
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+          <div>
+            <label>কর্মীর নাম:</label>
+            <select id="blankStaffSelect" onchange="renderBlankSheet()"></select>
+          </div>
+          <div>
+            <label>মাস নির্বাচন:</label>
+            <input type="month" id="blankMonthPicker" onchange="renderBlankSheet()">
+          </div>
+        </div>
+        <button class="touch-btn" style="width: 100%;" onclick="printScreen('screen-blank')">
+          🖨️ ব্ল্যাঙ্ক শিট প্রিন্ট করুন (A4 Blank Print)
+        </button>
+      </div>
+
+      <!-- Blank Printable Area -->
+      <div class="a4-paper" id="blankPrintDocument">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 8px;">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 900; color: #000; margin: 0;">OMALEEN ATTENDANCE REGISTER</h2>
+            <div style="font-size: 9px; font-weight: bold; color: #444;">হাতে লেখার মাসিক উপস্থিতি ফরম (Employee Physical Log)</div>
+          </div>
+          <div style="text-align: right;">
+            <div id="blankHeaderMonth" style="font-size: 12px; font-weight: 800; color: #000;">MONTH</div>
+            <span style="font-size: 8px; border: 1px solid #000; padding: 2px 4px; border-radius: 2px; font-weight: bold;">BLANK LOG</span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: bold; margin-bottom: 8px; border-bottom: 1px dashed #718096; padding-bottom: 4px;">
+          <div>কর্মীর নাম: <span id="blankStaffName" style="font-weight: 900; color: #000;">-</span></div>
+          <div>পদবী: <span id="blankStaffRole">-</span></div>
+          <div>নির্ধারিত শিফট ডিউটি: <span id="blankStaffDuty">-</span></div>
+          <div>আইডি / কোড: <span id="blankStaffId">-</span></div>
+        </div>
+
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th style="width: 30px;">তারিখ</th>
+              <th style="width: 40px;">বার</th>
+              <th style="width: 90px;">Time In</th>
+              <th style="width: 90px;">Time Out</th>
+              <th style="width: 50px;">Rest (ঘণ্টা)</th>
+              <th style="width: 70px;">Main Duty</th>
+              <th style="width: 65px;">Total OT</th>
+              <th>স্বাক্ষর (Signature)</th>
+            </tr>
+          </thead>
+          <tbody id="blankTableBody"></tbody>
+        </table>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 32px; font-size: 9px; font-weight: bold; text-align: center;">
+          <div style="border-top: 1px solid #444; width: 28%; padding-top: 3px;">কর্মীর পূর্ণ স্বাক্ষর</div>
+          <div style="border-top: 1px solid #444; width: 28%; padding-top: 3px;">সাইট সুপারভাইজার স্বাক্ষর</div>
+          <div style="border-top: 1px solid #444; width: 28%; padding-top: 3px;">ম্যানেজার সিল ও অনুমোদন</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EMPLOYEES & ADMIN PROFILE SETTINGS -->
+    <section id="screen-settings" class="screen">
+      
+      <!-- Admin Profile Card with Photo Upload -->
+      <div class="card">
+        <div class="card-title">অ্যাডমিন প্রোফাইল ও ছবি</div>
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
+          <div style="width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--teal); overflow: hidden; background: #060a12; flex-shrink: 0;">
+            <img id="adminSettingPhotoPreview" src="" alt="Admin" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+            <div id="adminSettingPlaceholder" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--teal); font-size: 24px;">👤</div>
+          </div>
+          <div style="flex: 1;">
+            <label>অ্যাডমিন নাম:</label>
+            <input type="text" id="adminNameInput" placeholder="অ্যাডমিন নাম">
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="touch-btn secondary" style="flex: 1;" onclick="document.getElementById('adminPhotoFileInput').click()">📸 ছবি পরিবর্তন</button>
+          <button class="touch-btn" style="flex: 1;" onclick="saveAdminProfile()">প্রোফাইল সেভ</button>
+          <input type="file" id="adminPhotoFileInput" accept="image/*" style="display: none;" onchange="handleAdminPhotoSelected(event)">
+        </div>
+      </div>
+
+      <!-- Add Employee Card with Dynamic Shift Selection -->
+      <div class="card">
+        <div class="card-title">নতুন কর্মী যুক্ত করুন</div>
+        <div style="margin-bottom: 8px;">
+          <label>কর্মীর পুরো নাম:</label>
+          <input type="text" id="addStaffName" placeholder="যেমন: মোঃ সাকিব হাসান">
+        </div>
+        <div style="margin-bottom: 8px;">
+          <label>পদবী / কাজ:</label>
+          <input type="text" id="addStaffRole" placeholder="যেমন: হেভি ড্রাইভার / অপারেটর">
+        </div>
+        <!-- SELECTABLE MAIN DUTY TIME -->
+        <div style="margin-bottom: 12px;">
+          <label>মেইন ডিউটি সময় (Main Duty Shift Hours):</label>
+          <select id="addStaffDuty">
+            <option value="8">৮ ঘণ্টা শিফট (সাধারণ ডিউটি)</option>
+            <option value="9">৯ ঘণ্টা শিফট</option>
+            <option value="10">১০ ঘণ্টা শিফট</option>
+            <option value="12">১২ ঘণ্টা শিফট (সিকিউরিটি / স্পেশাল)</option>
+            <option value="6">৬ ঘণ্টা পার্ট-টাইম</option>
+          </select>
+        </div>
+        <button class="touch-btn" style="width: 100%;" onclick="submitNewStaff()">কর্মী সেভ করুন</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">কর্মীদের ডাটাবেজ</div>
+        <div id="staffListTable"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">সিকিউরিটি পিন পরিবর্তন</div>
+        <div style="display: flex; gap: 8px;">
+          <input type="password" id="newPinInput" placeholder="নতুন ৪-সংখ্যার পিন" maxlength="4">
+          <button class="touch-btn" onclick="updatePinCode()">পিন আপডেট</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom Native Navigation Bar -->
+  <nav class="bottom-bar no-print">
+    <div class="nav-tab active" onclick="switchNav('daily', this)">
+      <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+      ডেইলি
+    </div>
+    <div class="nav-tab" onclick="switchNav('monthly', this)">
+      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+      রিপোর্ট ও এক্সেল
+    </div>
+    <div class="nav-tab" onclick="switchNav('blank', this)">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+      ব্ল্যাঙ্ক পেজ
+    </div>
+    <div class="nav-tab" onclick="switchNav('settings', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      প্রোফাইল ও কর্মী
+    </div>
+  </nav>
+
+  <script>
+    // Offline Storage Core Keys
+    const DB_PIN = 'omaleen_pin_core';
+    const DB_STAFF = 'omaleen_staff_core_v3';
+    const DB_ATTENDANCE = 'omaleen_attendance_core_v3';
+    const DB_ADMIN = 'omaleen_admin_profile';
+
+    let appPin = localStorage.getItem(DB_PIN) || '1234';
+    let adminProfile = JSON.parse(localStorage.getItem(DB_ADMIN)) || {
+      name: 'অ্যাডমিন ম্যানেজার',
+      photo: ''
+    };
+
+    // Employees with custom selectable Main Duty hours
+    let staff = JSON.parse(localStorage.getItem(DB_STAFF)) || [
+      { id: '101', name: 'Md. Tareq', role: 'সিনিয়র ড্রাইভার', duty: 8 },
+      { id: '102', name: 'Shahidul Islam', role: 'হেভি অপারেটর', duty: 10 }
+    ];
+
+    let attendanceLogs = JSON.parse(localStorage.getItem(DB_ATTENDANCE)) || {};
+
+    // Touch Haptic Vibration
+    function haptic() {
+      if (navigator.vibrate) navigator.vibrate(20);
+    }
+
+    function syncStorage() {
+      localStorage.setItem(DB_STAFF, JSON.stringify(staff));
+      localStorage.setItem(DB_ATTENDANCE, JSON.stringify(attendanceLogs));
+      localStorage.setItem(DB_ADMIN, JSON.stringify(adminProfile));
+    }
+
+    // Login Pin Validation
+    function attemptLogin() {
+      const pin = document.getElementById('pinCodeInput').value;
+      if (pin === appPin) {
+        haptic();
+        document.getElementById('authModal').style.display = 'none';
+      } else {
+        alert('ভুল পিন কোড! পুনরায় চেষ্টা করুন।');
+        document.getElementById('pinCodeInput').value = '';
+      }
+    }
+
+    function updatePinCode() {
+      haptic();
+      const newPin = document.getElementById('newPinInput').value.trim();
+      if (newPin.length === 4) {
+        appPin = newPin;
+        localStorage.setItem(DB_PIN, appPin);
+        alert('পিন কোড সফলভাবে পরিবর্তন হয়েছে!');
+        document.getElementById('newPinInput').value = '';
+      } else {
+        alert('দয়া করে ৪-সংখ্যার পিন দিন!');
+      }
+    }
+
+    // Digital Clock Live Engine
+    setInterval(() => {
+      const d = new Date();
+      const h = String(d.getHours()).padStart(2, '0');
+      const m = String(d.getMinutes()).padStart(2, '0');
+      const s = String(d.getSeconds()).padStart(2, '0');
+      document.getElementById('topClock').innerText = `${h}:${m}:${s}`;
+      const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      document.getElementById('topDate').innerText = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }, 1000);
+
+    // ADMIN PROFILE & PHOTO ENGINE
+    function renderAdminProfileUI() {
+      document.getElementById('adminNameInput').value = adminProfile.name || '';
+      const headerPhoto = document.getElementById('headerAdminPhoto');
+      const headerPlaceholder = document.getElementById('headerAdminPlaceholder');
+      const previewPhoto = document.getElementById('adminSettingPhotoPreview');
+      const previewPlaceholder = document.getElementById('adminSettingPlaceholder');
+
+      if (adminProfile.photo) {
+        headerPhoto.src = adminProfile.photo;
+        headerPhoto.style.display = 'block';
+        headerPlaceholder.style.display = 'none';
+
+        previewPhoto.src = adminProfile.photo;
+        previewPhoto.style.display = 'block';
+        previewPlaceholder.style.display = 'none';
+      } else {
+        headerPhoto.style.display = 'none';
+        headerPlaceholder.style.display = 'block';
+        previewPhoto.style.display = 'none';
+        previewPlaceholder.style.display = 'flex';
+      }
+    }
+
+    function handleAdminPhotoSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        adminProfile.photo = e.target.result;
+        renderAdminProfileUI();
+        syncStorage();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAdminProfile() {
+      haptic();
+      adminProfile.name = document.getElementById('adminNameInput').value.trim() || 'Admin';
+      syncStorage();
+      alert('অ্যাডমিন প্রোফাইল সফলভাবে সংরক্ষিত হয়েছে!');
+    }
+
+    function openAdminSettings() {
+      switchNav('settings', document.querySelectorAll('.nav-tab')[3]);
+    }
+
+    // Tab Navigation
+    function switchNav(screenId, tabEl) {
+      haptic();
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active');
+        s.classList.remove('print-area');
+      });
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+      const activeScreen = document.getElementById('screen-' + screenId);
+      activeScreen.classList.add('active');
+      activeScreen.classList.add('print-area');
+      tabEl.classList.add('active');
+
+      if (screenId === 'monthly') {
+        populateSelectors('monthlyStaffSelect');
+        renderComputedMonthly();
+      } else if (screenId === 'blank') {
+        populateSelectors('blankStaffSelect');
+        renderBlankSheet();
+      } else if (screenId === 'settings') {
+        renderStaffTable();
+        renderAdminProfileUI();
+      } else {
+        loadDailyRoster();
+      }
+    }
+
+    // Duty Calculation Based on Individual Employee's Standard Duty
+    function computeShiftHours(tIn, tOut, restVal, empStandardDuty) {
+      if (!tIn || !tOut) return { duty: 0, ot: 0, total: 0 };
+
+      const standardLimit = parseFloat(empStandardDuty) || 8.0;
+      const [h1, m1] = tIn.split(':').map(Number);
+      const [h2, m2] = tOut.split(':').map(Number);
+
+      let mIn = h1 * 60 + m1;
+      let mOut = h2 * 60 + m2;
+      if (mOut < mIn) mOut += 24 * 60; // Next-day night shift
+
+      let worked = (mOut - mIn) - (parseFloat(restVal || 0) * 60);
+      if (worked < 0) worked = 0;
+
+      let total = Number((worked / 60).toFixed(1));
+      let duty = Math.min(standardLimit, total);
+      let ot = total > standardLimit ? total - standardLimit : 0;
+
+      return {
+        duty: Number(duty.toFixed(1)),
+        ot: Number(ot.toFixed(1)),
+        total: Number(total.toFixed(1))
+      };
+    }
+
+    // DAILY ROSTER ENGINE
+    function loadDailyRoster() {
+      const date = document.getElementById('dailyDateInput').value;
+      const list = document.getElementById('dailyEmployeeList');
+      list.innerHTML = '';
+
+      if (!attendanceLogs[date]) attendanceLogs[date] = {};
+
+      let pres = 0, abs = 0, otTotal = 0;
+
+      staff.forEach(s => {
+        let entry = attendanceLogs[date][s.id] || { status: 'Present', in: '08:00', out: '17:00', rest: '1' };
+        let isPresent = entry.status === 'Present';
+
+        if (isPresent) pres++; else abs++;
+
+        const res = isPresent ? computeShiftHours(entry.in, entry.out, entry.rest, s.duty) : { duty: 0, ot: 0, total: 0 };
+        otTotal += res.ot;
+
+        const row = document.createElement('div');
+        row.className = 'roster-card';
+        row.innerHTML = `
+          <div class="roster-head">
+            <div>
+              <div style="font-size:13px; font-weight:800;">
+                ${s.name} <span class="duty-badge">${s.duty || 8}h Shift</span>
+              </div>
+              <div style="font-size:10px; color:var(--text-muted);">${s.role}</div>
+            </div>
+            <span class="status-badge ${isPresent ? 'p' : 'a'}" onclick="toggleDaily('${date}', '${s.id}')">
+              ${isPresent ? '✓ Present' : '✕ Absent'}
+            </span>
+          </div>
+
+          ${isPresent ? `
+            <div class="time-grid">
+              <div>
+                <label>Time In</label>
+                <input type="time" value="${entry.in}" onchange="updateDailyField('${date}', '${s.id}', 'in', this.value)">
+              </div>
+              <div>
+                <label>Time Out</label>
+                <input type="time" value="${entry.out}" onchange="updateDailyField('${date}', '${s.id}', 'out', this.value)">
+              </div>
+              <div>
+                <label>Rest (ঘণ্টা)</label>
+                <input type="number" step="0.5" value="${entry.rest}" onchange="updateDailyField('${date}', '${s.id}', 'rest', this.value)">
+              </div>
+            </div>
+
+            <div class="stat-strip">
+              <span>Main Duty: <b>${res.duty}h</b></span>
+              <span>OT: <b style="color:var(--amber);">${res.ot}h</b></span>
+              <span>Total: <b style="color:var(--teal);">${res.total}h</b></span>
+            </div>
+          ` : `<div style="text-align:center; font-size:10px; color:var(--rose); padding:4px;">অনুপস্থিত মার্ক করা হয়েছে</div>`}
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById('statPresent').innerText = pres;
+      document.getElementById('statAbsent').innerText = abs;
+      document.getElementById('statOT').innerText = otTotal.toFixed(1) + 'h';
+    }
+
+    function toggleDaily(date, id) {
+      haptic();
+      let row = attendanceLogs[date][id] || { status: 'Present', in: '08:00', out: '17:00', rest: '1' };
+      row.status = row.status === 'Present' ? 'Absent' : 'Present';
+      attendanceLogs[date][id] = row;
+      syncStorage();
+      loadDailyRoster();
+    }
+
+    function updateDailyField(date, id, key, val) {
+      if (!attendanceLogs[date][id]) {
+        attendanceLogs[date][id] = { status: 'Present', in: '08:00', out: '17:00', rest: '1' };
+      }
+      attendanceLogs[date][id][key] = val;
+      syncStorage();
+      loadDailyRoster();
+    }
+
+    // MONTHLY COMPUTED A4 REPORT ENGINE
+    function populateSelectors(elementId) {
+      const el = document.getElementById(elementId);
+      el.innerHTML = '';
+      staff.forEach(s => {
+        el.innerHTML += `<option value="${s.id}">${s.name} (${s.role} - ${s.duty || 8}h)</option>`;
+      });
+    }
+
+    function renderComputedMonthly() {
+      const sId = document.getElementById('monthlyStaffSelect').value;
+      const mStr = document.getElementById('monthlyMonthPicker').value;
+      if (!sId || !mStr) return;
+
+      const current = staff.find(s => s.id === sId);
+      if (!current) return;
+
+      const [year, month] = mStr.split('-').map(Number);
+      const totalDays = new Date(year, month, 0).getDate();
+
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const dayNames = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+
+      document.getElementById('computedHeaderMonth').innerText = `${monthNames[month - 1]} ${year}`;
+      document.getElementById('compStaffName').innerText = current.name;
+      document.getElementById('compStaffRole').innerText = current.role;
+      document.getElementById('compAssignedDuty').innerText = `${current.duty || 8}h / দিন`;
+
+      const tbody = document.getElementById('computedTableBody');
+      tbody.innerHTML = '';
+
+      let sumMain = 0, sumOT = 0, sumTotal = 0;
+
+      for (let d = 1; d <= totalDays; d++) {
+        const curDate = new Date(year, month - 1, d);
+        const dayName = dayNames[curDate.getDay()];
+        const dateKey = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+        const entry = (attendanceLogs[dateKey] && attendanceLogs[dateKey][current.id]) || {
+          status: 'Present', in: '08:00', out: '17:00', rest: '1'
+        };
+
+        const res = computeShiftHours(entry.in, entry.out, entry.rest, current.duty);
+        sumMain += res.duty;
+        sumOT += res.ot;
+        sumTotal += res.total;
+
+        const isFri = curDate.getDay() === 5;
+        const tr = document.createElement('tr');
+        if (isFri) tr.style.background = "#fee2e2";
+
+        tr.innerHTML = `
+          <td><b>${d}</b></td>
+          <td style="${isFri ? 'color:#b91c1c; font-weight:bold;' : ''}">${dayName}</td>
+          <td><input type="text" value="${entry.in}" onchange="updateCell('${dateKey}', '${current.id}', 'in', this.value)"></td>
+          <td><input type="text" value="${entry.out}" onchange="updateCell('${dateKey}', '${current.id}', 'out', this.value)"></td>
+          <td><input type="text" value="${entry.rest}" onchange="updateCell('${dateKey}', '${current.id}', 'rest', this.value)"></td>
+          <td><b>${res.duty}</b></td>
+          <td style="color:#004499; font-weight:bold;">${res.ot}</td>
+          <td><b>${res.total}</b></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('compSumOT').innerText = sumOT.toFixed(1) + 'h';
+      document.getElementById('compFootDuty').innerText = sumMain.toFixed(1) + 'h';
+      document.getElementById('compFootOT').innerText = sumOT.toFixed(1) + 'h';
+      document.getElementById('compFootTotal').innerText = sumTotal.toFixed(1) + 'h';
+    }
+
+    function updateCell(dateKey, sId, key, val) {
+      if (!attendanceLogs[dateKey]) attendanceLogs[dateKey] = {};
+      if (!attendanceLogs[dateKey][sId]) {
+        attendanceLogs[dateKey][sId] = { status: 'Present', in: '08:00', out: '17:00', rest: '1' };
+      }
+      attendanceLogs[dateKey][sId][key] = val;
+      syncStorage();
+      renderComputedMonthly();
+    }
+
+    function autoFillCurrentMonth() {
+      haptic();
+      const sId = document.getElementById('monthlyStaffSelect').value;
+      const mStr = document.getElementById('monthlyMonthPicker').value;
+      const current = staff.find(s => s.id === sId);
+      if (!confirm(`পুরো মাসের ডিউটি অটো-ফিল করতে চান? (${current.name} এর শিফট: ${current.duty || 8} ঘণ্টা)`)) return;
+
+      const [year, month] = mStr.split('-').map(Number);
+      const totalDays = new Date(year, month, 0).getDate();
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dateKey = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        if (!attendanceLogs[dateKey]) attendanceLogs[dateKey] = {};
+        attendanceLogs[dateKey][sId] = { status: 'Present', in: '08:00', out: '17:00', rest: '1' };
+      }
+      syncStorage();
+      renderComputedMonthly();
+    }
+
+    // EXCEL EXPORT ENGINE
+    function exportToExcel() {
+      haptic();
+      const sId = document.getElementById('monthlyStaffSelect').value;
+      const mStr = document.getElementById('monthlyMonthPicker').value;
+      const current = staff.find(s => s.id === sId);
+      if (!current) return;
+
+      const [year, month] = mStr.split('-').map(Number);
+      const totalDays = new Date(year, month, 0).getDate();
+
+      let csv = '\uFEFF'; // UTF-8 BOM
+      csv += `OMALEEN ATTENDANCE REGISTER - ${mStr}\n`;
+      csv += `কর্মীর নাম,${current.name},পদবী,${current.role},নির্ধারিত শিফট,${current.duty || 8} ঘণ্টা\n\n`;
+      csv += `তারিখ,বার,Time In,Time Out,Rest,Main Duty (hr),Overtime OT (hr),Total Hours\n`;
+
+      const dayNames = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+
+      for (let d = 1; d <= totalDays; d++) {
+        const curDate = new Date(year, month - 1, d);
+        const dayName = dayNames[curDate.getDay()];
+        const dateKey = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+        const entry = (attendanceLogs[dateKey] && attendanceLogs[dateKey][current.id]) || {
+          in: '08:00', out: '17:00', rest: '1'
+        };
+        const res = computeShiftHours(entry.in, entry.out, entry.rest, current.duty);
+
+        csv += `${d},${dayName},${entry.in},${entry.out},${entry.rest},${res.duty},${res.ot},${res.total}\n`;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `OMALEEN_${current.name}_${mStr}.csv`;
+      link.click();
+    }
+
+    // DEDICATED HANDWRITTEN BLANK SHEET ENGINE
+    function renderBlankSheet() {
+      const sId = document.getElementById('blankStaffSelect').value;
+      const mStr = document.getElementById('blankMonthPicker').value;
+      if (!sId || !mStr) return;
+
+      const current = staff.find(s => s.id === sId);
+      if (!current) return;
+
+      const [year, month] = mStr.split('-').map(Number);
+      const totalDays = new Date(year, month, 0).getDate();
+
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const dayNames = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+
+      document.getElementById('blankHeaderMonth').innerText = `${monthNames[month - 1]} ${year}`;
+      document.getElementById('blankStaffName').innerText = current.name;
+      document.getElementById('blankStaffRole').innerText = current.role;
+      document.getElementById('blankStaffDuty').innerText = `${current.duty || 8} ঘণ্টা`;
+      document.getElementById('blankStaffId').innerText = current.id;
+
+      const tbody = document.getElementById('blankTableBody');
+      tbody.innerHTML = '';
+
+      for (let d = 1; d <= totalDays; d++) {
+        const curDate = new Date(year, month - 1, d);
+        const dayName = dayNames[curDate.getDay()];
+        const isFri = curDate.getDay() === 5;
+
+        const tr = document.createElement('tr');
+        if (isFri) tr.style.background = "#fee2e2";
+
+        tr.innerHTML = `
+          <td><b>${d}</b></td>
+          <td style="${isFri ? 'color:#b91c1c; font-weight:bold;' : ''}">${dayName}</td>
+          <td><div class="blank-slot"></div></td>
+          <td><div class="blank-slot"></div></td>
+          <td><div class="blank-slot"></div></td>
+          <td><div class="blank-slot"></div></td>
+          <td><div class="blank-slot"></div></td>
+          <td><div class="blank-slot"></div></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // PRINT CONTROLLER
+    function printScreen(screenId) {
+      haptic();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('print-area'));
+      document.getElementById(screenId).classList.add('print-area');
+      window.print();
+    }
+
+    // STAFF & SETTINGS MANAGEMENT
+    function renderStaffTable() {
+      const container = document.getElementById('staffListTable');
+      container.innerHTML = '';
+      staff.forEach(s => {
+        container.innerHTML += `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#060a12; padding:8px 10px; border-radius:8px; margin-bottom:6px;">
+            <div>
+              <div style="font-size:12px; font-weight:bold;">${s.name} <span class="duty-badge">${s.duty || 8}h Shift</span></div>
+              <div style="font-size:10px; color:var(--text-muted);">${s.role} (ID: ${s.id})</div>
+            </div>
+            <button class="touch-btn danger" style="padding:4px 8px; font-size:10px;" onclick="removeStaff('${s.id}')">মুছুন</button>
+          </div>
+        `;
+      });
+    }
+
+    function submitNewStaff() {
+      haptic();
+      const name = document.getElementById('addStaffName').value.trim();
+      const role = document.getElementById('addStaffRole').value.trim() || 'Staff';
+      const duty = parseFloat(document.getElementById('addStaffDuty').value) || 8;
+
+      if (!name) return alert('দয়া করে কর্মীর নাম লিখুন');
+
+      staff.push({ id: (Date.now() % 10000).toString(), name, role, duty });
+      syncStorage();
+      document.getElementById('addStaffName').value = '';
+      document.getElementById('addStaffRole').value = '';
+      renderStaffTable();
+      alert('নতুন কর্মী সফলভাবে যুক্ত করা হয়েছে!');
+    }
+
+    function removeStaff(id) {
+      haptic();
+      if (confirm('কর্মী মুছে ফেলতে চান?')) {
+        staff = staff.filter(s => s.id !== id);
+        syncStorage();
+        renderStaffTable();
+      }
+    }
+
+    function openStaffModal() {
+      switchNav('settings', document.querySelectorAll('.nav-tab')[3]);
+    }
+
+    // Initial Bootstrap
+    const curDateStr = new Date().toISOString().slice(0, 10);
+    document.getElementById('dailyDateInput').value = curDateStr;
+    document.getElementById('monthlyMonthPicker').value = curDateStr.slice(0, 7);
+    document.getElementById('blankMonthPicker').value = curDateStr.slice(0, 7);
+
+    renderAdminProfileUI();
+    loadDailyRoster();
+  </script>
+</body>
+</html>
